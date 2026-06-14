@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(uuid())
+  email          String         @unique
+  hashedPassword String
+  createdAt      DateTime       @default(now())
+  files          FileMetadata[]
+}
+
+model FileMetadata {
+  id            String   @id @default(uuid())
+  userId        String
+  filename      String
+  fileSizeBytes Int
+  chunkCount    Int
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
